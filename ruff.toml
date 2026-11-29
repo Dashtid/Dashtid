@@ -1,0 +1,5 @@
+# ruff checks and formats for the oldest Python the generator runs on, not for its own
+# default, which can move between ruff releases. tomllib and typing.Self need 3.11;
+# the workflow runs 3.14. A newer target would let the formatter use 3.14-only syntax,
+# such as an except clause without parentheses.
+target-version = "py311"
