@@ -142,6 +142,48 @@ repos:
         stages: [commit-msg]
         args: [--strict]
 
+  # --- Python ---------------------------------------------------------------
+  # Line length and rule selection belong to each repository's own [tool.ruff]
+  # block, which is where Python tooling config lives; passing them here would
+  # silently override a repository that meant something different.
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.5
+    hooks:
+      - id: ruff-check
+        args: [--fix, --exit-non-zero-on-fix]
+      # types_or is pinned back to the pre-0.16 set on purpose. ruff-pre-commit
+      # v0.16 added `markdown`, so ruff format silently began rewriting the
+      # ```python fences inside every .md file -- collapsing hand-aligned
+      # comment columns in documentation examples that were shaped that way
+      # deliberately. Prose is markdownlint's job; this hook formats code.
+      # Drop the override only as a deliberate decision, not by accident.
+      - id: ruff-format
+        types_or: [python, pyi, jupyter]
+
+  # --- GitHub Actions -------------------------------------------------------
+  # check-yaml validates syntax only; this catches expression typos, bad needs:
+  # references and shell errors inside run: blocks.
+  #
+  # [!] THIS HOOK IS STRICTER IN CI THAN ON YOUR MACHINE, AND SILENTLY SO.
+  # actionlint shells out to shellcheck for every `run:` block, but only when
+  # shellcheck is on PATH - and it says nothing when it is not. GitHub's runner
+  # images ship shellcheck; Windows dev boxes here do not. So the hook passes
+  # locally, the gate goes red on push, and the diff is identical. That is
+  # exactly how one repository here earned this workflow on a local pass and then
+  # failed its first CI run with 38 findings (2026-09-06).
+  #
+  # To reproduce CI locally, APPEND (never prepend - it shadows python) the
+  # shellcheck-py hook's own binary to PATH:
+  #   export PATH="$PATH:$HOME/.cache/pre-commit/<shellcheck repo dir>/py_env-python3.14/Scripts"
+  # Find the directory with:
+  #   grep -rl shellcheck ~/.cache/pre-commit/*/.pre-commit-hooks.yaml
+  - repo: https://github.com/rhysd/actionlint
+    # v1.7.8+ dropped ubuntu-20.04/windows-2019 as valid labels and remapped
+    # the -latest aliases; nothing here used the dropped ones.
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
+
   # ---------------------------------------------------------------------------
   # REPO-SPECIFIC HOOKS BELOW THIS LINE
   # EVERYTHING in this file is generated - the block below the marker comes
