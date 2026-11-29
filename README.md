@@ -11,6 +11,8 @@ secure SDLC for medical devices, FDA premarket cybersecurity and IEC 81001-5-1, 
 
 ## Open source
 
+<!-- oss:start: written by scripts/oss_section.py from oss.toml and GitHub; edit those, not this -->
+
 **19 merged pull requests into 11 open-source projects:**
 
 | Project | Merged | What |
@@ -33,6 +35,8 @@ checks at [checkov](https://github.com/bridgecrewio/checkov), one Garak finding 
 and target at [DefectDojo](https://github.com/DefectDojo/django-DefectDojo/pull/17092),
 plus [grype](https://github.com/anchore/grype/pull/3692) and
 [pydicom](https://github.com/pydicom/pydicom/pull/2331).
+
+<!-- oss:end -->
 
 [All of my pull requests](https://github.com/search?q=is%3Apr+author%3ADashtid+archived%3Afalse&type=pullrequests)
 

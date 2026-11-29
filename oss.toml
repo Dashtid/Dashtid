@@ -1,0 +1,112 @@
+# The open-source section of README.md is written from this file and from GitHub's record.
+#
+# Only the repositories listed here can appear on the profile; where merged counts tie,
+# they keep this order. scripts/oss_section.py takes the author's merged and open pull
+# requests from GitHub's search API, keeps the ones in these repositories, and writes the
+# headline counts, the table and the open-PRs sentence. A pull request in any other
+# repository, merged or open, is counted in the run log and never named. Adding a
+# repository here is the deliberate step that puts its pull requests on the page.
+#
+# Every word on the page comes from this file; GitHub supplies the numbers and the links.
+# Name a pull request only through a placeholder, each for the row's own repository:
+#   {#2114}              a link to pull request 2114, shown as #2114
+#   {pr:2166}            the address of pull request 2166, for a link written out here
+#   {open-prs:7610,7627} the address of the list of the author's open pull requests
+#                        there, with the numbers of the ones the text describes
+#
+# `what` describes the merged pull requests and must name only merged ones. A merged
+# pull request it does not name is added to the end of the row as a bare link, so the
+# page is never short of one; describe it here when the row is next edited.
+#
+# `open` describes open pull requests and must name the ones it means. It is used only
+# while every pull request it names is still open, and a text with the {open-prs:...}
+# list link only while the repository's open pull requests are exactly the ones named.
+# Otherwise, and for a repository with no `open` text, the open-PRs sentence gives the
+# repository a plain link: to the pull request when there is one, to the list when
+# there are several.
+
+author = "Dashtid"
+
+[[repo]]
+slug = "fo-dicom/fo-dicom"
+name = "fo-dicom"
+what = """\
+Depth guard in the DICOM reader against unbounded SQ recursion ({#2114}); network-layer \
+fixes - a .NET 8 enum-format crash in `RawPDU.ToString` ({#2147}) and an unobserved \
+per-connection service task exception in `DicomServer` ({#2149})"""
+open = """\
+bounding the inflated size of a deflated dataset in the DICOM reader at \
+[fo-dicom]({pr:2166})"""
+
+[[repo]]
+slug = "Efferent-Health/fo-dicom.Codecs"
+name = "fo-dicom.Codecs"
+what = """\
+Decoder input validation: reject a JPEG 2000 ({#190}) or HTJ2K ({#192}) codestream that \
+does not fit the declared pixel buffer; fix a process crash on a JPEG referencing an \
+undefined Huffman table ({#181})"""
+
+[[repo]]
+slug = "DefectDojo/django-DefectDojo"
+name = "DefectDojo"
+what = """\
+Parsers for two LLM security scanners: Garak, an LLM vulnerability scanner ({#15013}), \
+and Promptfoo, LLM eval and red-teaming ({#15081})"""
+open = "one Garak finding per probe and target at [DefectDojo]({pr:17092})"
+
+[[repo]]
+slug = "anchore/syft"
+name = "syft"
+what = """\
+SBOM field correctness: exclude the distro group from the CycloneDX package name \
+({#4791}); extract the License field for opkg/ipkg entries ({#4963})"""
+
+[[repo]]
+slug = "anchore/grype"
+name = "grype"
+what = """\
+Honour the `match.rust.using-cpes` configuration instead of ignoring it ({#3611}); warn \
+when an insecure registry transport is configured ({#3396})"""
+
+[[repo]]
+slug = "pydicom/pydicom"
+name = "pydicom"
+what = """\
+Reader error handling: catch `Exception` rather than `BaseException` when a sequence \
+item header is cut short ({#2333}); name the pydicom version and DICOM Standard edition \
+in the unknown-VR error ({#2337})"""
+
+[[repo]]
+slug = "cartography-cncf/cartography"
+name = "cartography"
+what = "Model trust-policy conditions on the AWS role trust edge ({#3088})"
+
+[[repo]]
+slug = "data-privacy-stack/presidio"
+name = "presidio"
+what = """\
+Docs fix for an undefined variable in the Document Intelligence image-redaction example \
+({#2089})"""
+
+[[repo]]
+slug = "anchore/stereoscope"
+name = "stereoscope"
+what = "Debug logging when the registry transport is configured insecurely ({#587})"
+
+[[repo]]
+slug = "scanoss/purl2cpe"
+name = "purl2cpe"
+what = """\
+A PURL-to-CPE mapping for Crypto++, whose 29 NVD CPE entries previously resolved to \
+nothing ({#32})"""
+
+[[repo]]
+slug = "flameshot-org/flameshot"
+name = "flameshot"
+what = """\
+Enable Control Flow Guard for the Windows MSVC builds, shipped in v15.0.0 ({#4967})"""
+
+[[repo]]
+slug = "bridgecrewio/checkov"
+name = "checkov"
+open = "Terraform OIDC trust-policy checks at [checkov]({open-prs:7610,7627,7665})"

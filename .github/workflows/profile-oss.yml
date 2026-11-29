@@ -1,0 +1,153 @@
+# Keeps the profile's open-source section current. Once a day, and on demand,
+# scripts/oss_section.py rebuilds the part of README.md between the oss markers
+# from GitHub's record of merged and open pull requests, limited to the
+# repositories in oss.toml, and the publish job commits README.md when that part
+# changed. Nothing else on the page is touched, and a pull request in a
+# repository that oss.toml does not list is counted in the log, never named.
+#
+# The script writes nothing when the page cannot be made true (a failed or
+# incomplete search, a pull request oss.toml names that GitHub does not return
+# as merged, a merged one already on the page that would vanish) and exits 2.
+# The run then fails, and the failure email is the signal to look.
+#
+# Three jobs, so that third-party code never runs where it could touch what is
+# published. build runs only first-party actions and the standard-library
+# generator, with a read-only token, and hands the new page on as a job output
+# with its hash. lint checks that exact page with the repository's pinned
+# markdownlint hook, which fetches npm packages when it installs; it has no
+# outputs and no write access. publish, the only job with a write token, runs
+# git alone: once lint has passed, it checks that main is still the commit build
+# started from, writes the page, checks its hash and pushes. If main moved
+# meanwhile the run fails, and the next one catches up.
+#
+# GitHub-hosted on purpose: this repository is public, and a public repository
+# never runs on a self-hosted runner. Action steps are pinned to full commit SHAs
+# (the tag in the comment is for humans), the same pins as the pre-commit
+# workflow, and Dependabot moves them.
+#
+# [i] GitHub disables a scheduled workflow after 60 days without activity in the
+# repository. This workflow's own commits count, and so do the standard's
+# re-rolls; if it is ever disabled, re-enable it on the Actions tab.
+name: profile-oss
+
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Every run step gets -eo pipefail. With no shell named, GitHub runs plain
+# `bash -e`, and the generator's exit code would vanish into the pipe to tee.
+defaults:
+  run:
+    shell: bash
+
+# Runs are serialised, and each one starts from main as it is when the run
+# starts, so a run queued behind one that just pushed builds on that push.
+concurrency:
+  group: profile-oss
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      changed: ${{ steps.build.outputs.changed }}
+      base: ${{ steps.build.outputs.base }}
+      page: ${{ steps.build.outputs.page }}
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+
+      - name: Test the generator
+        run: python -m unittest discover -s scripts -p "test_*.py"
+
+      - name: Rebuild the section
+        id: build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/oss_section.py --write | tee -a "$GITHUB_STEP_SUMMARY"
+          {
+            echo "base=$(git rev-parse HEAD)"
+            if git diff --quiet -- README.md; then
+              echo "changed=false"
+            else
+              echo "changed=true"
+              echo "page=$(base64 -w0 README.md)"
+              echo "digest=$(sha256sum README.md | cut -d ' ' -f 1)"
+            fi
+          } >> "$GITHUB_OUTPUT"
+
+  # A push made with a workflow token starts no other workflow, so the pre-commit
+  # gate would not see the new page until the next human push. Its markdownlint
+  # hook runs here instead, from the same locked pre-commit the gate installs.
+  lint:
+    needs: build
+    if: needs.build.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.build.outputs.base }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+
+      - name: Lint the page build made
+        env:
+          PAGE: ${{ needs.build.outputs.page }}
+          DIGEST: ${{ needs.build.outputs.digest }}
+        run: |
+          printf '%s' "$PAGE" | base64 -d > README.md
+          echo "${DIGEST}  README.md" | sha256sum -c --quiet --strict
+          python -m pip install --require-hashes --only-binary :all: -r .github/pre-commit-requirements.txt
+          pre-commit run markdownlint --files README.md
+
+  publish:
+    needs: [build, lint]
+    # A run started by hand on another branch builds and lints main's page as a
+    # dry run; only a run on main publishes.
+    if: needs.build.outputs.changed == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Commit and push the page lint passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ needs.build.outputs.base }}
+          PAGE: ${{ needs.build.outputs.page }}
+          DIGEST: ${{ needs.build.outputs.digest }}
+        run: |
+          if [ "$(git rev-parse HEAD)" != "$BASE" ]; then
+            echo "main moved after the page was built; the next run rebuilds it" >&2
+            exit 1
+          fi
+          printf '%s' "$PAGE" | base64 -d > README.md
+          echo "${DIGEST}  README.md" | sha256sum -c --quiet --strict
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::${auth}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -c core.hooksPath=/dev/null commit -q -m "docs(profile): the open-source section follows GitHub" -- README.md
+          git -c core.hooksPath=/dev/null -c http.extraheader="AUTHORIZATION: basic ${auth}" push -q origin HEAD:main
