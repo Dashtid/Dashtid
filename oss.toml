@@ -6,6 +6,8 @@
 # headline counts, the table and the open-PRs sentence. A pull request in any other
 # repository, merged or open, is counted in the run log and never named. Adding a
 # repository here is the deliberate step that puts its pull requests on the page.
+# dashti.se keeps its own copy of this list (TRACKED_REPOS in Dashtid/portfolio-site), and
+# nothing syncs the two: change both together.
 #
 # Every word on the page comes from this file; GitHub supplies the numbers and the links.
 # Name a pull request only through a placeholder, each for the row's own repository:
