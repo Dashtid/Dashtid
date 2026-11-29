@@ -30,9 +30,10 @@ secure SDLC for medical devices, FDA premarket cybersecurity and IEC 81001-5-1, 
 | [flameshot](https://github.com/flameshot-org/flameshot) | 1 | Enable Control Flow Guard for the Windows MSVC builds, shipped in v15.0.0 ([#4967](https://github.com/flameshot-org/flameshot/pull/4967)) |
 
 Open PRs: bounding the inflated size of a deflated dataset in the DICOM reader at
-[fo-dicom](https://github.com/fo-dicom/fo-dicom/pull/2166), Terraform OIDC trust-policy
-checks at [checkov](https://github.com/bridgecrewio/checkov), one Garak finding per probe
+[fo-dicom](https://github.com/fo-dicom/fo-dicom/pull/2166), one Garak finding per probe
 and target at [DefectDojo](https://github.com/DefectDojo/django-DefectDojo/pull/17092),
+Terraform OIDC trust-policy checks at
+[checkov](https://github.com/bridgecrewio/checkov/pulls?q=is%3Apr+is%3Aopen+author%3ADashtid),
 plus [grype](https://github.com/anchore/grype/pull/3692) and
 [pydicom](https://github.com/pydicom/pydicom/pull/2331).
 
