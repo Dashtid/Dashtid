@@ -34,8 +34,7 @@ Open PRs: bounding the inflated size of a deflated dataset in the DICOM reader a
 and target at [DefectDojo](https://github.com/DefectDojo/django-DefectDojo/pull/17092),
 Terraform OIDC trust-policy checks at
 [checkov](https://github.com/bridgecrewio/checkov/pulls?q=is%3Apr+is%3Aopen+author%3ADashtid),
-plus [grype](https://github.com/anchore/grype/pull/3692) and
-[pydicom](https://github.com/pydicom/pydicom/pull/2331).
+plus [pydicom](https://github.com/pydicom/pydicom/pull/2331).
 
 <!-- oss:end -->
 
