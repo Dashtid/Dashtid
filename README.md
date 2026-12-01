@@ -13,11 +13,11 @@ secure SDLC for medical devices, FDA premarket cybersecurity and IEC 81001-5-1, 
 
 <!-- oss:start: written by scripts/oss_section.py from oss.toml and GitHub; edit those, not this -->
 
-**19 merged pull requests into 11 open-source projects:**
+**20 merged pull requests into 11 open-source projects:**
 
 | Project | Merged | What |
 |---|---|---|
-| [fo-dicom](https://github.com/fo-dicom/fo-dicom) | 3 | Depth guard in the DICOM reader against unbounded SQ recursion ([#2114](https://github.com/fo-dicom/fo-dicom/pull/2114)); network-layer fixes - a .NET 8 enum-format crash in `RawPDU.ToString` ([#2147](https://github.com/fo-dicom/fo-dicom/pull/2147)) and an unobserved per-connection service task exception in `DicomServer` ([#2149](https://github.com/fo-dicom/fo-dicom/pull/2149)) |
+| [fo-dicom](https://github.com/fo-dicom/fo-dicom) | 4 | Depth guard in the DICOM reader against unbounded SQ recursion ([#2114](https://github.com/fo-dicom/fo-dicom/pull/2114)); network-layer fixes - a .NET 8 enum-format crash in `RawPDU.ToString` ([#2147](https://github.com/fo-dicom/fo-dicom/pull/2147)) and an unobserved per-connection service task exception in `DicomServer` ([#2149](https://github.com/fo-dicom/fo-dicom/pull/2149)); also [#2166](https://github.com/fo-dicom/fo-dicom/pull/2166) |
 | [fo-dicom.Codecs](https://github.com/Efferent-Health/fo-dicom.Codecs) | 3 | Decoder input validation: reject a JPEG 2000 ([#190](https://github.com/Efferent-Health/fo-dicom.Codecs/pull/190)) or HTJ2K ([#192](https://github.com/Efferent-Health/fo-dicom.Codecs/pull/192)) codestream that does not fit the declared pixel buffer; fix a process crash on a JPEG referencing an undefined Huffman table ([#181](https://github.com/Efferent-Health/fo-dicom.Codecs/pull/181)) |
 | [DefectDojo](https://github.com/DefectDojo/django-DefectDojo) | 2 | Parsers for two LLM security scanners: Garak, an LLM vulnerability scanner ([#15013](https://github.com/DefectDojo/django-DefectDojo/pull/15013)), and Promptfoo, LLM eval and red-teaming ([#15081](https://github.com/DefectDojo/django-DefectDojo/pull/15081)) |
 | [syft](https://github.com/anchore/syft) | 2 | SBOM field correctness: exclude the distro group from the CycloneDX package name ([#4791](https://github.com/anchore/syft/pull/4791)); extract the License field for opkg/ipkg entries ([#4963](https://github.com/anchore/syft/pull/4963)) |
@@ -29,10 +29,9 @@ secure SDLC for medical devices, FDA premarket cybersecurity and IEC 81001-5-1, 
 | [purl2cpe](https://github.com/scanoss/purl2cpe) | 1 | A PURL-to-CPE mapping for Crypto++, whose 29 NVD CPE entries previously resolved to nothing ([#32](https://github.com/scanoss/purl2cpe/pull/32)) |
 | [flameshot](https://github.com/flameshot-org/flameshot) | 1 | Enable Control Flow Guard for the Windows MSVC builds, shipped in v15.0.0 ([#4967](https://github.com/flameshot-org/flameshot/pull/4967)) |
 
-Open PRs: bounding the inflated size of a deflated dataset in the DICOM reader at
-[fo-dicom](https://github.com/fo-dicom/fo-dicom/pull/2166), one Garak finding per probe
-and target at [DefectDojo](https://github.com/DefectDojo/django-DefectDojo/pull/17092),
-Terraform OIDC trust-policy checks at
+Open PRs: one Garak finding per probe and target at
+[DefectDojo](https://github.com/DefectDojo/django-DefectDojo/pull/17092), Terraform OIDC
+trust-policy checks at
 [checkov](https://github.com/bridgecrewio/checkov/pulls?q=is%3Apr+is%3Aopen+author%3ADashtid),
 plus [pydicom](https://github.com/pydicom/pydicom/pull/2331).
 
