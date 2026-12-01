@@ -1,24 +1,22 @@
-# Generated from the shared standard (standards/dependabot.yml) - edit it
-# THERE, then re-run `python standards/rollout.py --apply`.
+# Generated file: change the standard's source, not this copy. This
+# repository's own update rules go below the marker at the bottom.
 #
-# WHY THIS EXISTS. Every workflow under this standard pins its actions to a full
-# commit SHA, so a moved tag on a compromised action changes nothing here. That
-# safety is bought on credit: a SHA never updates itself. Eight repositories
-# were carrying the pins with nothing that moved them, which is the worse half
-# of the trade - a pin without an updater is just an action frozen at whatever
-# was current the day someone pasted it.
+# WHY THIS EXISTS. An action pinned to a full commit SHA does not change when a
+# compromised action's tag is moved, so the workflows here pin by SHA. That
+# safety is bought on credit: a SHA never updates itself, and a pin without an
+# updater is just an action frozen at whatever was current the day someone
+# pasted it. This file is the updater.
 #
-# SCOPE, deliberately: github-actions only. The repositories generated from
-# this file have no Python, npm or Docker manifest at all, so there is nothing
-# else here to update. Naming an ecosystem with no manifest behind it makes
-# Dependabot report a configuration error and do nothing. Repositories that DO
-# have a manifest keep a hand-written config; rollout.py lists them with the
-# reason.
+# SCOPE, deliberately: github-actions only. This file is generated only for a
+# repository with no Python, npm or Docker manifest of its own, so there is
+# nothing else here to update. Naming an ecosystem with no manifest behind it
+# makes Dependabot report a configuration error and do nothing. A repository
+# that DOES have a manifest keeps a hand-written config instead.
 #
 # Low-noise on purpose. Non-major updates arrive as ONE grouped pull request a
-# month; the three actions these repositories share move rarely, so most months
-# produce nothing. Dependabot raises SECURITY updates outside the group and
-# outside the cooldown, so a known CVE fix still lands the day it exists.
+# month; actions move rarely, so most months produce nothing. Dependabot raises
+# SECURITY updates outside the group and outside the cooldown, so a known CVE
+# fix still lands the day it exists.
 version: 2
 updates:
   - package-ecosystem: "github-actions"
@@ -44,23 +42,20 @@ updates:
         # major is a real change (checkout v4 -> v5 moved the Node runtime) and
         # deserves its own red or green.
         #
-        # [i] This shape is PROVEN to group under this standard, and the proof
-        # matters because the obvious reading of the upstream bug reports says
-        # otherwise. One repository here ran exactly this - patterns plus
-        # update-types - from 2025-12 and grouped correctly every time (one
-        # PR "with 6 updates", another "with 4 updates"), splitting the majors
-        # out beside them. What is genuinely broken is the same shape over PIP
-        # with unpinned lower bounds: one repository's five pull requests of
-        # 2026-09-01 arrived one per package because Dependabot handles
-        # `httpx>=0.28.1` as a REQUIREMENT update ("Update X requirement from
-        # >=a to >=b") with no single current version to classify, so
-        # minor/patch never matches and the dependency drops out of the group.
-        # That is a pip-with-ranges problem, not a grouping-syntax problem.
-        # Do not "fix" this block on the strength of it.
+        # [i] This shape groups, whatever the obvious reading of the upstream
+        # bug reports says: patterns plus update-types put a run's minor and
+        # patch updates into one pull request and leave each major beside it.
+        # What does not group is the same shape over PIP with unpinned lower
+        # bounds: Dependabot handles `httpx>=0.28.1` as a REQUIREMENT update
+        # ("Update X requirement from >=a to >=b") with no single current
+        # version to classify, so minor/patch never matches and the dependency
+        # drops out of the group into a pull request of its own. That is a
+        # pip-with-ranges problem, not a grouping-syntax problem. Do not "fix"
+        # this block on the strength of it.
         update-types:
           - "minor"
           - "patch"
-    # These repositories enforce Conventional Commits. Dependabot's default
+    # This repository enforces Conventional Commits. Dependabot's default
     # "Bump ..." subject is not one, and it is not editable after the fact
     # without rewriting someone else's commit.
     commit-message:
@@ -71,6 +66,7 @@ updates:
 
 # ---------------------------------------------------------------------------
 # REPO-SPECIFIC UPDATES BELOW THIS LINE
-# Everything above is the shared standard and is replaced wholesale when the
-# standard is rolled out. Everything below is preserved.
+# Everything above is generated and is replaced whole when the file is
+# regenerated: change the standard's source, not this copy. Everything below is
+# this repository's own and is kept as it is.
 # ---------------------------------------------------------------------------
