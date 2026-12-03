@@ -33,12 +33,10 @@ author = "Dashtid"
 slug = "fo-dicom/fo-dicom"
 name = "fo-dicom"
 what = """\
-Depth guard in the DICOM reader against unbounded SQ recursion ({#2114}); network-layer \
-fixes - a .NET 8 enum-format crash in `RawPDU.ToString` ({#2147}) and an unobserved \
-per-connection service task exception in `DicomServer` ({#2149})"""
-open = """\
-bounding the inflated size of a deflated dataset in the DICOM reader at \
-[fo-dicom]({pr:2166})"""
+Depth guard in the DICOM reader against unbounded SQ recursion ({#2114}) and a configurable \
+cap on how far a deflated dataset may inflate ({#2166}); network-layer fixes - a .NET 8 \
+enum-format crash in `RawPDU.ToString` ({#2147}) and an unobserved per-connection service \
+task exception in `DicomServer` ({#2149})"""
 
 [[repo]]
 slug = "Efferent-Health/fo-dicom.Codecs"
