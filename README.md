@@ -44,7 +44,7 @@ plus [pydicom](https://github.com/pydicom/pydicom/pull/2331).
 - [subvectors](https://github.com/Dashtid/subvectors) - cited, versioned conformance
   vectors for CI/CD OIDC trust decisions: does subject S satisfy trust condition C,
   and is C safe? Covers GitHub/GitLab issuers against AWS/Azure/GCP consumers.
-  Finished and archived in October 2026; 0.7.0 on PyPI (`pip install subvectors`) is the
+  Finished in October 2026 and archived; 0.7.0 on PyPI (`pip install subvectors`) is the
   final release, with the full corpus in the wheel.
 - [subcheck](https://github.com/Dashtid/subcheck) - decodes and validates GitHub Actions
   OIDC token claims against an expected-claims policy. A CI gate against trust-policy
