@@ -14,7 +14,8 @@
 # published. build runs only first-party actions and the standard-library
 # generator, with a read-only token, and hands the new page on as a job output
 # with its hash. lint checks that exact page with the repository's pinned
-# markdownlint hook, which fetches npm packages when it installs; it has no
+# markdownlint hook, which fetches npm packages when it installs, held to
+# releases at least seven days old as in the pre-commit gate; it has no
 # outputs and no write access. publish, the only job with a write token, runs
 # git alone: once lint has passed, it checks that main is still the commit build
 # started from, writes the page, checks its hash and pushes. If main moved
@@ -91,7 +92,8 @@ jobs:
 
   # A push made with a workflow token starts no other workflow, so the pre-commit
   # gate would not see the new page until the next human push. Its markdownlint
-  # hook runs here instead, from the same locked pre-commit the gate installs.
+  # hook runs here instead, from the same locked pre-commit the gate installs and
+  # under the same npm hold.
   lint:
     needs: build
     if: needs.build.outputs.changed == 'true'
@@ -106,6 +108,15 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.14'
+
+      # This job has no hook cache, so every run builds the hook's environment,
+      # and npm resolves its dependencies afresh within their ranges. npm's
+      # `before` setting, a full UTC timestamp seven days back, holds them to
+      # versions at least seven days old, as the gate does.
+      - name: Hold npm to releases at least seven days old
+        run: |
+          before=$(date -u -d '7 days ago' +%Y-%m-%dT%H:%M:%SZ)
+          echo "npm_config_before=$before" >> "$GITHUB_ENV"
 
       - name: Lint the page build made
         env:
