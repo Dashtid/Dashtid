@@ -129,7 +129,7 @@ repos:
         stages: [manual]
 
   - repo: https://github.com/igorshubovych/markdownlint-cli
-    rev: v0.49.1
+    rev: v0.50.1
     hooks:
       # Rules live in .markdownlint.jsonc, which turns off the rules whose fixes
       # corrupt or move prose. No --fix even so: a fix rewrites a document at
@@ -137,7 +137,7 @@ repos:
       - id: markdownlint
 
   - repo: https://github.com/compilerla/conventional-pre-commit
-    rev: v4.4.0
+    rev: v4.5.0
     hooks:
       - id: conventional-pre-commit
         stages: [commit-msg]
