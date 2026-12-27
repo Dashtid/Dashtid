@@ -1,10 +1,10 @@
 # Keeps the profile's open-source line current. Once a day, and on demand,
 # scripts/oss_section.py rebuilds the part of README.md between the oss markers,
-# how many pull requests were merged and into how many projects, from GitHub's
-# record, limited to the repositories in oss.toml, and the publish job commits
-# README.md when that part changed. Nothing else on the page is touched, and a
-# merged pull request in a repository that oss.toml does not list is counted in
-# the log, never named.
+# how many pull requests were merged, into how many projects, and which security
+# tools are among them, from GitHub's record, limited to the repositories in
+# oss.toml, and the publish job commits README.md when that part changed. Nothing
+# else on the page is touched, and a merged pull request in a repository that
+# oss.toml does not list is counted in the log, never named.
 #
 # The script writes nothing when the line cannot be made true (a failed or
 # incomplete search, or fewer merged pull requests than the page already counts)
@@ -70,7 +70,7 @@ jobs:
         with:
           python-version: '3.14'
 
-      - name: Test the generator
+      - name: Test the generator and the page's pictures
         run: python -m unittest discover -s scripts -p "test_*.py"
 
       - name: Rebuild the line

@@ -1,4 +1,4 @@
-# Which repositories the open-source line of README.md counts.
+# Which repositories the open-source line of README.md counts, and which it names.
 #
 # scripts/oss_section.py takes the author's merged pull requests from GitHub's search API,
 # keeps the ones in these repositories, and writes how many there are and into how many
@@ -7,23 +7,29 @@
 # adding a repository here is the deliberate step that makes its pull requests count.
 # dashti.se keeps its own copy of this list (TRACKED_REPOS in Dashtid/portfolio-site), and
 # nothing syncs the two: change both together.
+#
+# security_tool is the name the line gives a repository, after the words "among them the
+# SBOM and vulnerability tools" and in the order of this file. Three names are enough.
 
 author = "Dashtid"
+
+[[repo]]
+slug = "anchore/syft"
+security_tool = "Syft"
+
+[[repo]]
+slug = "anchore/grype"
+security_tool = "Grype"
+
+[[repo]]
+slug = "DefectDojo/django-DefectDojo"
+security_tool = "DefectDojo"
 
 [[repo]]
 slug = "fo-dicom/fo-dicom"
 
 [[repo]]
 slug = "Efferent-Health/fo-dicom.Codecs"
-
-[[repo]]
-slug = "DefectDojo/django-DefectDojo"
-
-[[repo]]
-slug = "anchore/syft"
-
-[[repo]]
-slug = "anchore/grype"
 
 [[repo]]
 slug = "pydicom/pydicom"
@@ -42,6 +48,9 @@ slug = "scanoss/purl2cpe"
 
 [[repo]]
 slug = "flameshot-org/flameshot"
+
+[[repo]]
+slug = "superfly/flyctl"
 
 [[repo]]
 slug = "bridgecrewio/checkov"

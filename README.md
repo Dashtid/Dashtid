@@ -1,22 +1,27 @@
-# David Dashti
+<p>
+  <picture>
+    <source media="(min-width: 1101px) and (prefers-color-scheme: dark)" srcset="assets/header-wide-dark.svg">
+    <source media="(min-width: 1101px) and (prefers-color-scheme: light)" srcset="assets/header-wide-light.svg">
+    <source media="(min-width: 481px) and (prefers-color-scheme: dark)" srcset="assets/header-medium-dark.svg">
+    <source media="(min-width: 481px) and (prefers-color-scheme: light)" srcset="assets/header-medium-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/header-phone-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/header-phone-light.svg">
+    <img src="assets/header-wide-light.svg" width="846" alt="Product security for medical software">
+  </picture>
+</p>
 
-Product security for regulated medical software. Biomedical engineer turned security
-specialist - I turn STRIDE threat models into concrete, traceable security requirements
-and back them with SBOM-driven SCA, static analysis, and black-box dynamic testing.
+I lead threat modeling with engineers, product management and QA, and turn the results into
+traceable security requirements. I back them with SBOM-based dependency analysis, static analysis
+and black-box dynamic testing.
 
-Currently QA/RA & Security Specialist at Hermes Medical Solutions in Stockholm, working on
-secure SDLC for medical devices, FDA premarket cybersecurity and IEC 81001-5-1, and AppSec.
+I write the security documentation for FDA premarket submissions and work to
+IEC&nbsp;81001-&NoBreak;5-&NoBreak;1, the secure lifecycle standard.
 
-## Open source
+Currently QA/RA & Security Specialist at Hermes Medical Solutions in Stockholm. Biomedical engineer
+by training, Security+ certified.
 
 <!-- oss:start: written by scripts/oss_section.py from oss.toml and GitHub; edit those, not this -->
 
-**21 merged pull requests into 11 open-source projects**
+[**22 pull requests**](https://github.com/search?q=is%3Apr+is%3Amerged+author%3ADashtid+-user%3ADashtid&type=pullrequests) merged into 12 open-source projects, among them the SBOM and vulnerability tools Syft, Grype and DefectDojo.
 
 <!-- oss:end -->
-
-[All of my pull requests](https://github.com/search?q=is%3Apr+author%3ADashtid+archived%3Afalse&type=pullrequests)
-
-## Certifications
-
-- [CompTIA Security+](https://www.credly.com/badges/450d4dcd-e24c-4906-98b9-2ebb792f9462/public_url) (2026)

@@ -1,10 +1,11 @@
 """Write the open-source line of README.md from GitHub's record.
 
 The part of README.md between the two oss markers is generated: how many of the
-author's pull requests were merged, and into how many projects. The numbers come from
-GitHub's search API, and only the repositories listed in oss.toml count: a merged pull
-request anywhere else is counted in the run log, never named or published. Making a
-repository count is a deliberate edit of oss.toml.
+author's pull requests were merged, into how many projects, and which security tools are
+among them. The numbers come from GitHub's search API, and only the repositories listed
+in oss.toml count: a merged pull request anywhere else is counted in the run log, never
+named or published. Making a repository count is a deliberate edit of oss.toml, and so is
+naming it. The line links to GitHub's search for the same pull requests.
 
     python scripts/oss_section.py             print the line
     python scripts/oss_section.py --check     exit 1 if README.md differs from it
@@ -46,14 +47,21 @@ END = "<!-- oss:end -->"
 
 API = "https://api.github.com/search/issues"
 REPOS_PREFIX = "https://api.github.com/repos/"
+SEARCH_PAGE = "https://github.com/search"
 PER_PAGE = 100
 
 # The number the page shows now, for the guard against a count that falls.
-SHOWN = re.compile(r"\b(\d+) merged pull requests?\b")
+SHOWN = re.compile(r"\b(\d+) pull requests?\b")
 
 
 class SectionError(Exception):
     """The line cannot be written truthfully, so nothing is changed."""
+
+
+@dataclass(frozen=True)
+class Repo:
+    slug: str
+    security_tool: str = ""  # its name in the line, or empty: counted, not named
 
 
 @dataclass(frozen=True)
@@ -75,7 +83,13 @@ def plural(count: int, word: str, many: str | None = None) -> str:
     return f"{count} {word if count == 1 else (many or word + 's')}"
 
 
-def load_config(path: Path) -> tuple[str, list[str]]:
+def merged_query(author: str) -> str:
+    """GitHub's search for the author's merged pull requests outside their own work."""
+
+    return f"is:pr is:merged author:{author} -user:{author}"
+
+
+def load_config(path: Path) -> tuple[str, list[Repo]]:
     """The author and the listed repositories, or SectionError for a bad oss.toml."""
 
     with path.open("rb") as handle:
@@ -83,22 +97,29 @@ def load_config(path: Path) -> tuple[str, list[str]]:
     author = data.get("author")
     if not isinstance(author, str) or not re.fullmatch(r"[\w-]+", author):
         raise SectionError(f"{path.name}: `author` must be a GitHub login")
-    slugs: list[str] = []
+    repos: list[Repo] = []
     seen: set[str] = set()
     for entry in data.get("repo", []):
         slug = entry.get("slug", "")
         if not re.fullmatch(r"[\w.-]+/[\w.-]+", slug):
             raise SectionError(f"{path.name}: each repo needs a slug, owner/name")
-        unknown = set(entry) - {"slug"}
+        unknown = set(entry) - {"slug", "security_tool"}
         if unknown:
             raise SectionError(f"{path.name}: {slug}: unknown keys {sorted(unknown)}")
+        name = entry.get("security_tool", "")
+        if "security_tool" in entry and not (
+            isinstance(name, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 .+-]*", name)
+        ):
+            raise SectionError(
+                f"{path.name}: {slug}: security_tool must be a plain name"
+            )
         if slug.lower() in seen:
             raise SectionError(f"{path.name}: {slug} is listed twice")
         seen.add(slug.lower())
-        slugs.append(slug)
-    if not slugs:
+        repos.append(Repo(slug, name))
+    if not repos:
         raise SectionError(f"{path.name}: no repositories listed")
-    return author, slugs
+    return author, repos
 
 
 def search(query: str, token: str | None) -> list[PullRequest]:
@@ -167,24 +188,41 @@ def search(query: str, token: str | None) -> list[PullRequest]:
 def fetch(author: str, token: str | None) -> list[PullRequest]:
     """The author's merged pull requests outside their own repositories."""
 
-    return search(f"author:{author} is:pr is:merged -user:{author}", token)
+    return search(merged_query(author), token)
 
 
-def render(slugs: list[str], merged: list[PullRequest]) -> Rendered:
+def tools(names: list[str]) -> str:
+    """The end of the line: the security tools among the projects, or nothing."""
+
+    if not names:
+        return ""
+    noun = "tool" if len(names) == 1 else "tools"
+    spoken = " and ".join(filter(None, [", ".join(names[:-1]), names[-1]]))
+    return f", among them the SBOM and vulnerability {noun} {spoken}"
+
+
+def render(author: str, repos: list[Repo], merged: list[PullRequest]) -> Rendered:
     """The line's text from the listed repositories and the merged pull requests."""
 
-    listed = {slug.lower() for slug in slugs}
+    listed = {repo.slug.lower() for repo in repos}
     counted = [pr for pr in merged if pr.slug.lower() in listed]
     if not counted:
         raise SectionError("no merged pull request in any listed repository")
-    projects = len({pr.slug.lower() for pr in counted})
+    projects = {pr.slug.lower() for pr in counted}
+    named = [
+        repo.security_tool
+        for repo in repos
+        if repo.security_tool and repo.slug.lower() in projects
+    ]
+    params = urllib.parse.urlencode({"q": merged_query(author), "type": "pullrequests"})
     return Rendered(
         text=(
-            f"**{plural(len(counted), 'merged pull request')} into "
-            f"{plural(projects, 'open-source project')}**"
+            f"[**{plural(len(counted), 'pull request')}**]"
+            f"({SEARCH_PAGE}?{params}) merged into "
+            f"{plural(len(projects), 'open-source project')}{tools(named)}."
         ),
         merged=len(counted),
-        projects=projects,
+        projects=len(projects),
         unlisted=[pr for pr in merged if pr.slug.lower() not in listed],
     )
 
@@ -236,8 +274,8 @@ def main(argv: list[str] | None = None) -> int:
 
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or None
     try:
-        author, slugs = load_config(CONFIG)
-        rendered = render(slugs, fetch(author, token))
+        author, repos = load_config(CONFIG)
+        rendered = render(author, repos, fetch(author, token))
         page = README.read_text(encoding="utf-8")
         guard_shrink(page, rendered.merged)
         updated = splice(page, rendered.text)

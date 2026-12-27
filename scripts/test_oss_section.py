@@ -18,15 +18,26 @@ from typing import Self
 from unittest import mock
 
 import oss_section as oss
-from oss_section import PullRequest, SectionError
+from oss_section import PullRequest, Repo, SectionError
 
-SLUGS = ["org/alpha", "org/beta", "org/gamma"]
+REPOS = [
+    Repo("org/alpha", "Alpha"),
+    Repo("org/beta"),
+    Repo("org/gamma", "Gamma"),
+]
 MERGED = [
     PullRequest("org/alpha", 1),
     PullRequest("org/alpha", 2),
     PullRequest("org/beta", 10),
 ]
-LINE = "**3 merged pull requests into 2 open-source projects**"
+LINK = (
+    "https://github.com/search"
+    "?q=is%3Apr+is%3Amerged+author%3Ax+-user%3Ax&type=pullrequests"
+)
+LINE = (
+    f"[**3 pull requests**]({LINK}) merged into 2 open-source projects, "
+    "among them the SBOM and vulnerability tool Alpha."
+)
 
 
 def page(section: str) -> str:
@@ -35,30 +46,49 @@ def page(section: str) -> str:
 
 class RenderTest(unittest.TestCase):
     def test_the_line_counts_pull_requests_and_projects(self) -> None:
-        out = oss.render(SLUGS, MERGED)
+        out = oss.render("x", REPOS, MERGED)
         self.assertEqual(out.text, LINE)
         self.assertEqual((out.merged, out.projects), (3, 2))
         self.assertEqual(out.unlisted, [])
 
     def test_unlisted_repositories_are_kept_apart(self) -> None:
         stray = PullRequest("elsewhere/x", 1, "a title")
-        out = oss.render(SLUGS, [*MERGED, stray])
+        out = oss.render("x", REPOS, [*MERGED, stray])
         self.assertEqual(out.text, LINE)
         self.assertEqual(out.unlisted, [stray])
 
     def test_listed_slugs_match_without_case(self) -> None:
-        out = oss.render(SLUGS, [*MERGED, PullRequest("Org/Beta", 11)])
+        out = oss.render("x", REPOS, [*MERGED, PullRequest("Org/Beta", 11)])
         self.assertEqual((out.merged, out.projects), (4, 2))
 
-    def test_singular(self) -> None:
-        out = oss.render(SLUGS, MERGED[2:])
+    def test_singular_and_nothing_to_name(self) -> None:
+        out = oss.render("x", REPOS, MERGED[2:])
         self.assertEqual(
-            out.text, "**1 merged pull request into 1 open-source project**"
+            out.text, f"[**1 pull request**]({LINK}) merged into 1 open-source project."
         )
+
+    def test_a_tool_is_named_once_a_pull_request_is_merged_there(self) -> None:
+        repos = [*REPOS, Repo("org/delta", "Delta")]
+        for extra, ending in (
+            ([], "tool Alpha."),
+            ([("org/gamma", 1)], "tools Alpha and Gamma."),
+            ([("org/delta", 1), ("org/gamma", 1)], "tools Alpha, Gamma and Delta."),
+        ):
+            with self.subTest(ending=ending):
+                merged = [*MERGED, *(PullRequest(*pr) for pr in extra)]
+                text = oss.render("x", repos, merged).text
+                self.assertTrue(
+                    text.endswith(f", among them the SBOM and vulnerability {ending}"),
+                    text,
+                )
+
+    def test_the_link_asks_github_the_question_the_count_came_from(self) -> None:
+        query = urllib.parse.parse_qs(urllib.parse.urlsplit(LINK).query)
+        self.assertEqual(query["q"], [oss.merged_query("x")])
 
     def test_nothing_merged_fails(self) -> None:
         with self.assertRaises(SectionError):
-            oss.render(SLUGS, [PullRequest("elsewhere/x", 1)])
+            oss.render("x", REPOS, [PullRequest("elsewhere/x", 1)])
 
 
 class SearchTest(unittest.TestCase):
@@ -123,7 +153,7 @@ class SearchTest(unittest.TestCase):
         asked = self.fake(self.body(0, []))
         self.assertEqual(oss.fetch("someone", token=None), [])
         query = urllib.parse.parse_qs(urllib.parse.urlsplit(asked[0]).query)["q"]
-        self.assertEqual(query, ["author:someone is:pr is:merged -user:someone"])
+        self.assertEqual(query, ["is:pr is:merged author:someone -user:someone"])
 
     def test_incomplete_or_short_results_fail(self) -> None:
         self.fake(self.body(1, [], incomplete=True))
@@ -196,7 +226,7 @@ class PageTest(unittest.TestCase):
             oss.guard_shrink(page(LINE), 2)
 
     def test_guard_reads_only_between_the_markers(self) -> None:
-        oss.guard_shrink(page("nothing yet") + "99 merged pull requests\n", 3)
+        oss.guard_shrink(page("nothing yet") + "99 pull requests\n", 3)
 
     def test_write_on_its_own_output_changes_nothing(self) -> None:
         once = oss.splice(page("old"), LINE)
@@ -213,7 +243,7 @@ class MainTest(unittest.TestCase):
             out, err = io.StringIO(), io.StringIO()
             with (
                 mock.patch.object(oss, "README", target),
-                mock.patch.object(oss, "load_config", lambda path: ("x", SLUGS)),
+                mock.patch.object(oss, "load_config", lambda path: ("x", REPOS)),
                 mock.patch.object(oss, "fetch", lambda author, token: merged),
                 redirect_stdout(out),
                 redirect_stderr(err),
@@ -257,7 +287,7 @@ class MainTest(unittest.TestCase):
 
 
 class ConfigTest(unittest.TestCase):
-    def load(self, text: str) -> tuple[str, list[str]]:
+    def load(self, text: str) -> tuple[str, list[Repo]]:
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "oss.toml"
             path.write_text(text, encoding="utf-8")
@@ -265,8 +295,12 @@ class ConfigTest(unittest.TestCase):
 
     def test_valid_config(self) -> None:
         self.assertEqual(
-            self.load('author = "someone"\n[[repo]]\nslug = "org/alpha"\n'),
-            ("someone", ["org/alpha"]),
+            self.load(
+                'author = "someone"\n'
+                '[[repo]]\nslug = "org/alpha"\nsecurity_tool = "Alpha 2"\n'
+                '[[repo]]\nslug = "org/beta"\n'
+            ),
+            ("someone", [Repo("org/alpha", "Alpha 2"), Repo("org/beta")]),
         )
 
     def test_bad_configs_fail(self) -> None:
@@ -277,6 +311,9 @@ class ConfigTest(unittest.TestCase):
             'author = "someone"\n[[repo]]\nname = "no slug"\n',
             head + '[[repo]]\nslug = "ORG/A"\n',
             head + 'notes = "unknown key"\n',
+            head + 'security_tool = ""\n',
+            head + "security_tool = 3\n",
+            head + 'security_tool = "[x](https://example.org)"\n',
             'author = "someone"\n',
         ]
         for text in bad:
@@ -284,9 +321,9 @@ class ConfigTest(unittest.TestCase):
                 self.load(text)
 
     def test_the_real_config_loads(self) -> None:
-        author, slugs = oss.load_config(oss.CONFIG)
+        author, repos = oss.load_config(oss.CONFIG)
         self.assertTrue(author)
-        self.assertTrue(slugs)
+        self.assertTrue(repos)
 
 
 if __name__ == "__main__":
