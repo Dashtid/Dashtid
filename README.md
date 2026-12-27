@@ -31,7 +31,8 @@ secure SDLC for medical devices, FDA premarket cybersecurity and IEC 81001-5-1, 
 
 Open PRs: Terraform OIDC trust-policy checks at
 [checkov](https://github.com/bridgecrewio/checkov/pulls?q=is%3Apr+is%3Aopen+author%3ADashtid),
-plus [pydicom](https://github.com/pydicom/pydicom/pull/2331).
+plus [syft](https://github.com/anchore/syft/pull/5820) and
+[pydicom](https://github.com/pydicom/pydicom/pull/2331).
 
 <!-- oss:end -->
 
