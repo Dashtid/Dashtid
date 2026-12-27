@@ -10,15 +10,15 @@
   </picture>
 </p>
 
-I lead threat modeling with engineers, product management and QA, and turn the results into
-traceable security requirements. I back them with SBOM-based dependency analysis, static analysis
-and black-box dynamic testing.
+Threat modeling with engineers, product management and QA. The results become traceable security
+requirements, backed by SBOM-&NoBreak;based dependency analysis, static analysis and black-box
+dynamic testing.
 
-I write the security documentation for FDA premarket submissions and work to
-IEC&nbsp;81001-&NoBreak;5-&NoBreak;1, the secure lifecycle standard.
+Security documentation for FDA premarket submissions, and secure lifecycle work to
+IEC&nbsp;81001-&NoBreak;5-&NoBreak;1.
 
-Currently QA/RA & Security Specialist at Hermes Medical Solutions in Stockholm. Biomedical engineer
-by training, Security+ certified.
+Currently QA/RA & Security Specialist at Hermes&nbsp;Medical&nbsp;Solutions in Stockholm. Biomedical
+engineer by training, Security+&nbsp;certified.
 
 <!-- oss:start: written by scripts/oss_section.py from oss.toml and GitHub; edit those, not this -->
 
