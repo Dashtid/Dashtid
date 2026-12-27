@@ -1,14 +1,14 @@
-# Keeps the profile's open-source section current. Once a day, and on demand,
-# scripts/oss_section.py rebuilds the part of README.md between the oss markers
-# from GitHub's record of merged and open pull requests, limited to the
-# repositories in oss.toml, and the publish job commits README.md when that part
-# changed. Nothing else on the page is touched, and a pull request in a
-# repository that oss.toml does not list is counted in the log, never named.
+# Keeps the profile's open-source line current. Once a day, and on demand,
+# scripts/oss_section.py rebuilds the part of README.md between the oss markers,
+# how many pull requests were merged and into how many projects, from GitHub's
+# record, limited to the repositories in oss.toml, and the publish job commits
+# README.md when that part changed. Nothing else on the page is touched, and a
+# merged pull request in a repository that oss.toml does not list is counted in
+# the log, never named.
 #
-# The script writes nothing when the page cannot be made true (a failed or
-# incomplete search, a pull request oss.toml names that GitHub does not return
-# as merged, a merged one already on the page that would vanish) and exits 2.
-# The run then fails, and the failure email is the signal to look.
+# The script writes nothing when the line cannot be made true (a failed or
+# incomplete search, or fewer merged pull requests than the page already counts)
+# and exits 2. The run then fails, and the failure email is the signal to look.
 #
 # Three jobs, so that third-party code never runs where it could touch what is
 # published. build runs only first-party actions and the standard-library
@@ -73,7 +73,7 @@ jobs:
       - name: Test the generator
         run: python -m unittest discover -s scripts -p "test_*.py"
 
-      - name: Rebuild the section
+      - name: Rebuild the line
         id: build
         env:
           GH_TOKEN: ${{ github.token }}
