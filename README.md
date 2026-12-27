@@ -1,12 +1,12 @@
 <p>
   <picture>
-    <source media="(min-width: 1101px) and (prefers-color-scheme: dark)" srcset="assets/header-wide-dark.svg">
-    <source media="(min-width: 1101px) and (prefers-color-scheme: light)" srcset="assets/header-wide-light.svg">
-    <source media="(min-width: 481px) and (prefers-color-scheme: dark)" srcset="assets/header-medium-dark.svg">
-    <source media="(min-width: 481px) and (prefers-color-scheme: light)" srcset="assets/header-medium-light.svg">
-    <source media="(prefers-color-scheme: dark)" srcset="assets/header-phone-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="assets/header-phone-light.svg">
-    <img src="assets/header-wide-light.svg" width="846" alt="Product security for medical software">
+    <source media="(min-width: 1101px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Dashtid/Dashtid/main/assets/header-wide-dark.svg">
+    <source media="(min-width: 1101px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Dashtid/Dashtid/main/assets/header-wide-light.svg">
+    <source media="(min-width: 481px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Dashtid/Dashtid/main/assets/header-medium-dark.svg">
+    <source media="(min-width: 481px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Dashtid/Dashtid/main/assets/header-medium-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Dashtid/Dashtid/main/assets/header-phone-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Dashtid/Dashtid/main/assets/header-phone-light.svg">
+    <img src="https://raw.githubusercontent.com/Dashtid/Dashtid/main/assets/header-wide-any.svg" width="846" alt="Product security for medical software">
   </picture>
 </p>
 

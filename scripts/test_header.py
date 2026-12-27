@@ -17,6 +17,12 @@ from xml.etree import ElementTree
 ROOT = Path(__file__).resolve().parent.parent
 FILES = sorted((ROOT / "assets").glob("header-*.svg"))
 SVG = "{http://www.w3.org/2000/svg}"
+# Full addresses: github.com fills in a relative one, but the page that GitHub's API hands to
+# the phone app keeps it as written, and the picture is then missing there.
+PICTURES = "https://raw.githubusercontent.com/Dashtid/Dashtid/main/assets/"
+# For a viewer that skips <picture>: drawn to read on a light page and on a dark one.
+FALLBACK = ROOT / "assets" / "header-wide-any.svg"
+THEMED = [path for path in FILES if path != FALLBACK]
 MEDIA = re.compile(
     r"(?:\(min-width: (?P<width>\d+)px\) and )?"
     r"\(prefers-color-scheme: (?P<theme>light|dark)\)"
@@ -44,11 +50,11 @@ class HeaderTest(unittest.TestCase):
         self.picture.feed((ROOT / "README.md").read_text(encoding="utf-8"))
 
     def test_the_page_uses_every_file_and_only_these(self) -> None:
-        used = {source["srcset"] for source in self.picture.sources}
-        self.assertEqual(used, {f"assets/{path.name}" for path in FILES})
-        self.assertEqual(len(self.picture.sources), len(used))
+        used = [source["srcset"] for source in self.picture.sources]
+        self.assertCountEqual(used, [PICTURES + path.name for path in THEMED])
         self.assertEqual(len(self.picture.images), 1)
-        self.assertIn(self.picture.images[0]["src"], used)
+        self.assertEqual(self.picture.images[0]["src"], PICTURES + FALLBACK.name)
+        self.assertTrue(FALLBACK.is_file())
 
     def test_each_theme_goes_from_wide_to_narrow(self) -> None:
         # A reader who fixed GitHub's theme gets the first source of that theme at every
@@ -64,7 +70,7 @@ class HeaderTest(unittest.TestCase):
                         self.assertIn(f"-{theme}.svg", source["srcset"] or "")
                 self.assertEqual(widths, sorted(widths, reverse=True))
                 self.assertEqual(widths[-1], 0)
-                self.assertEqual(len(widths), len(FILES) // 2)
+                self.assertEqual(len(widths), len(THEMED) // 2)
 
     def test_the_files_hold_shapes_and_nothing_else(self) -> None:
         for path in FILES:

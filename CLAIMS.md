@@ -29,7 +29,7 @@ than the page.
 
 | Part of the page | Claim | Verified by | Result |
 |---|---|---|---|
-| Headline | The six files are what `scripts/header.py` draws | `uv run scripts/header.py --check`, which exits 1 when a file differs | 2026-12-27: exit 0, six files current |
+| Headline | The seven files are what `scripts/header.py` draws | `uv run scripts/header.py --check`, which exits 1 when a file differs | 2026-12-27: exit 0, seven files current |
 | Headline | Every width and theme has its picture, the wide one first, and the alternative text is the headline | `python -m unittest discover -s scripts -p "test_header.py"` | 2026-12-27: OK, 4 tests |
 | Third paragraph | Security+ certified: CompTIA's certificate, not linked on the page | `curl -s -L https://www.credly.com/badges/450d4dcd-e24c-4906-98b9-2ebb792f9462/public_url`; `curl -s https://api.credly.com/v1/obi/v2/badge_assertions/450d4dcd-e24c-4906-98b9-2ebb792f9462` | 2026-12-27: `og:title` "CompTIA Security+ ce Certification was issued by CompTIA to David Dashti." The badge assertion: `issuedOn` 2026-01-04, `expires` 2029-01-04 |
 | Last line, generated | The number of merged pull requests and of projects | `python scripts/oss_section.py --check`: it rebuilds the line from GitHub and exits 0 when the page matches, 1 when it differs, and 2 when the line cannot be made true. Cross-check: `gh api -X GET search/issues -f q='author:Dashtid is:pr is:merged -user:Dashtid' --jq '.total_count, .incomplete_results'` | 2026-12-27: exit 0, "22 merged pull requests in 12 listed repositories; elsewhere 0, not counted on the page". Cross-check: `22`, `false` |

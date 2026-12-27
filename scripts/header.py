@@ -18,6 +18,9 @@ window of 1280 px or more, 590 px in one of 960 or 1024 px, and 308 px on a phon
 one with <picture>; the wide sources come first there, because GitHub's script drops the
 width from every media query when a reader has fixed the theme, and the first source of
 that theme then wins at every width.
+
+A seventh file, header-wide-any.svg, is for a viewer that skips <picture> and shows only its
+<img>: its grey and its blue read on a white page and on a dark one.
 """
 
 from __future__ import annotations
@@ -50,6 +53,7 @@ class Theme:
 THEMES = {
     "light": Theme(ink="#1f2328", rule="#d1d9e0", accent="#0969da", weight=600),
     "dark": Theme(ink="#f0f6fc", rule="#3d444d", accent="#4493f8", weight=570),
+    "any": Theme(ink="#717b86", rule="#848d97", accent="#1f6feb", weight=600),
 }
 
 
@@ -67,6 +71,9 @@ ARTS = {
     "medium": Art(590, 54, 30, (TITLE,), (29,)),
     "phone": Art(308, 86, 28, ("Product security", "for medical software"), (27, 60)),
 }
+
+FILES = [(size, theme) for size in ARTS for theme in ("light", "dark")]
+FILES.append(("wide", "any"))
 
 STEP = 8  # up and along, so the rule rises at 45 degrees
 GAP = 7.5  # from the last letter to the step; the half puts the slope on pixel centres
@@ -167,18 +174,17 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     face = Face(FONT)
     stale = 0
-    for size, art in ARTS.items():
-        for name, theme in THEMES.items():
-            target = ASSETS / f"header-{size}-{name}.svg"
-            text = draw(face, art, theme)
-            if target.exists() and target.read_text(encoding="utf-8") == text:
-                print(f"[+] {target.name} is current")
-            elif args.check:
-                print(f"[-] {target.name} differs from this script", file=sys.stderr)
-                stale = 1
-            else:
-                target.write_text(text, encoding="utf-8", newline="")
-                print(f"[+] {target.name} written, {len(text)} bytes")
+    for size, theme in FILES:
+        target = ASSETS / f"header-{size}-{theme}.svg"
+        text = draw(face, ARTS[size], THEMES[theme])
+        if target.exists() and target.read_text(encoding="utf-8") == text:
+            print(f"[+] {target.name} is current")
+        elif args.check:
+            print(f"[-] {target.name} differs from this script", file=sys.stderr)
+            stale = 1
+        else:
+            target.write_text(text, encoding="utf-8", newline="")
+            print(f"[+] {target.name} written, {len(text)} bytes")
     return stale
 
 
