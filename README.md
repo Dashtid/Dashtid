@@ -17,7 +17,7 @@ dynamic testing.
 Security documentation for FDA premarket submissions, and secure lifecycle work to
 IEC&nbsp;81001-&NoBreak;5-&NoBreak;1.
 
-Currently QA/RA & Security Specialist at Hermes&nbsp;Medical&nbsp;Solutions in Stockholm. Biomedical
+Currently in product security at Hermes&nbsp;Medical&nbsp;Solutions in Stockholm. Biomedical
 engineer by training, Security+&nbsp;certified.
 
 <!-- oss:start: written by scripts/oss_section.py from oss.toml and GitHub; edit those, not this -->
