@@ -22,6 +22,6 @@ engineer by training, Security+&nbsp;certified.
 
 <!-- oss:start: written by scripts/oss_section.py from oss.toml and GitHub; edit those, not this -->
 
-[**22 pull requests**](https://github.com/search?q=is%3Apr+is%3Amerged+author%3ADashtid+-user%3ADashtid&type=pullrequests) merged into 12 open-source projects, among them the SBOM and vulnerability tools Syft, Grype and DefectDojo.
+[**23 pull requests**](https://github.com/search?q=is%3Apr+is%3Amerged+author%3ADashtid+-user%3ADashtid&type=pullrequests) merged into 12 open-source projects, among them the SBOM and vulnerability tools Syft, Grype and DefectDojo.
 
 <!-- oss:end -->
